@@ -33,6 +33,30 @@ fmtx.Fprintfln(writer, "Found %d results", count)
 fmtx.WrapError("Cannot load configuration", err)
 ```
 
+## Tables and CSV
+
+Define each column by its key and value, with an optional display title.
+
+```go
+type User struct {
+	Name string
+	Role string
+}
+
+users := []User{{Name: "admin", Role: "Administrator"}}
+columns := []fmtx.Column[User]{
+	{Key: "name", Value: func(user User) any { return user.Name }},
+	{Key: "role", Title: "Role name", Value: func(user User) any { return user.Role }},
+}
+
+fmtx.WriteText(os.Stdout, columns, users)
+fmtx.WriteCSV(os.Stdout, ',', columns, users)
+```
+
+Text tables use display titles and replace control characters in cells. CSV uses the stable keys as headers; use `WriteCSVWithTitles` for display titles. CSV writes the original values, so apply any spreadsheet formula protection required by your application before exporting.
+
+`ReadCSV` reads columns by key in any order, rejecting missing, duplicate or unknown keys. `ReadCSVWithSeparator` accepts a custom separator. A CSV with only its header returns an empty list.
+
 Want to know what the other functions do? Just read the code, it's not that complicated.
 
 It's a personal tool, if you find it useful, use it. If not, just don't.
